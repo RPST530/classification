@@ -1,0 +1,201 @@
+﻿<Window x:Class="WpfApp6.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WpfApp6"
+        Title="Система классификации сортов муки" Height="750" Width="950"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Панель навигации -->
+        <StackPanel Orientation="Horizontal" Margin="5" Grid.Row="0">
+            <Button Content="Редактор знаний" Click="ShowKnowledgeEditor_Click" Width="120" Margin="2"/>
+            <Button Content="Ввод данных" Click="ShowDataInput_Click" Width="120" Margin="2"/>
+            <Button Content="Просмотр БЗ" Click="ShowKnowledgeViewer_Click" Width="120" Margin="2"/>
+            <Button Content="Результат" Click="ShowResult_Click" Width="120" Margin="2"/>
+        </StackPanel>
+
+        <!-- Контейнер для переключаемых панелей -->
+        <Grid Grid.Row="1" Margin="10">
+            <!-- 1. Редактор знаний -->
+            <Grid x:Name="KnowledgeEditorPanel" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Редактор базы знаний" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                <TabControl Grid.Row="1">
+                    <TabItem Header="Сорта муки">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBox x:Name="GradeNameTextBox" Width="150" Margin="0,0,5,0"/>
+                                <Button Content="Добавить" Click="AddGrade_Click" Width="80"/>
+                                <Button Content="Удалить" Click="DeleteGrade_Click" Width="80" Margin="5,0,0,0"/>
+                            </StackPanel>
+                            <ListBox x:Name="GradesListBox" Grid.Row="1" DisplayMemberPath="Name"/>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Свойства">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBox x:Name="PropertyNameTextBox" Width="150" Margin="0,0,5,0"/>
+                                <CheckBox x:Name="IsIntegerCheckBox" Content="Целое" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Button Content="Добавить" Click="AddProperty_Click" Width="80"/>
+                                <Button Content="Удалить" Click="DeleteProperty_Click" Width="80" Margin="5,0,0,0"/>
+                            </StackPanel>
+                            <ListBox x:Name="PropertiesListBox" Grid.Row="1" DisplayMemberPath="Name"/>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Возможные значения">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <ComboBox x:Name="PropertyForRangeComboBox" DisplayMemberPath="Name" Margin="0,0,0,5"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,5">
+                                <TextBox x:Name="MinValueTextBox" Width="60" Margin="0,0,5,0"/>
+                                <TextBlock Text="–" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBox x:Name="MaxValueTextBox" Width="60" Margin="0,0,10,0"/>
+                                <Button Content="Задать диапазон" Click="SetRange_Click" Width="120"/>
+                            </StackPanel>
+                            <ListBox x:Name="RangesListBox" Grid.Row="2"/>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Описание свойств сорта">
+                        <Grid Margin="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ListBox x:Name="GradesForDescListBox" DisplayMemberPath="Name" SelectionChanged="GradeForDesc_SelectionChanged"/>
+                            <ListView Grid.Column="1" Margin="10,0,0,0" x:Name="PropertiesCheckListView">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Свойство" DisplayMemberBinding="{Binding Name}" Width="150"/>
+                                        <GridViewColumn Header="Включено">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center"/>
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Значения для сорта">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <ComboBox x:Name="GradeForValueComboBox" DisplayMemberPath="Name" SelectionChanged="GradeForValue_SelectionChanged"/>
+                            <ComboBox x:Name="PropertyForValueComboBox" Grid.Row="1" DisplayMemberPath="Name" Margin="0,5,0,5"/>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                <TextBox x:Name="ValueMinTextBox" Width="60" Margin="0,0,5,0"/>
+                                <TextBlock Text="–" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBox x:Name="ValueMaxTextBox" Width="60" Margin="0,0,10,0"/>
+                                <Button Content="Сохранить диапазон" Click="SaveGradePropertyRange_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+                <Button Grid.Row="2" Content="Проверить полноту знаний" Click="CheckCompleteness_Click" Margin="0,10,0,0" Height="25" HorizontalAlignment="Left" Width="180"/>
+            </Grid>
+
+            <!-- 2. Ввод исходных данных -->
+            <Grid x:Name="DataInputPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Ввод значений свойств образца муки" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                <!-- ML статус -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Text="Статус ML модели: " FontWeight="SemiBold"/>
+                    <TextBlock x:Name="MLStatusTextBlock" Text="Модель не обучена" Foreground="Red"/>
+                    <Button x:Name="TrainMLModelButton" Content="Обучить ML модель" Click="TrainMLModel_Click" Width="120" Margin="10,0,5,0"/>
+                    <Button x:Name="ShowMetricsButton" Content="Метрики" Click="ShowMetrics_Click" Width="80" Margin="5,0,0,0"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="2">
+                    <ItemsControl x:Name="PropertyInputItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <TextBlock Text="{Binding Name}" Width="200"/>
+                                    <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Классифицировать (логика)" Click="Classify_Click" Width="150" Height="25"/>
+                    <Button x:Name="UseMLClassificationButton" Content="Классифицировать (ML)" Click="UseMLClassification_Click" Width="150" Height="25" Margin="10,0,0,0"/>
+                    <Button Content="Просмотр базы знаний" Click="ViewKnowledgeFromInput_Click" Width="150" Height="25" Margin="10,0,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 3. Просмотр базы знаний -->
+            <Grid x:Name="KnowledgeViewerPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Просмотр базы знаний" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                <ComboBox x:Name="GradeSelector" Grid.Row="1" DisplayMemberPath="Name" SelectionChanged="GradeSelector_SelectionChanged" Margin="0,0,0,10"/>
+                <ListView Grid.Row="2" x:Name="PropertyListView">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Свойство" DisplayMemberBinding="{Binding Name}" Width="200"/>
+                            <GridViewColumn Header="Допустимый диапазон" DisplayMemberBinding="{Binding Range}" Width="150"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+
+            <!-- 4. Результат классификации -->
+            <Grid x:Name="ResultPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Результат классификации" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                <TextBlock Grid.Row="1" Text="Подходящие сорта:" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <Border Grid.Row="2" Background="#FFCBCBCB" Padding="5" Margin="0,0,0,10">
+                    <TextBlock x:Name="MatchingGradesTextBlock" TextWrapping="Wrap"/>
+                </Border>
+                <TextBlock Grid.Row="3" Text="Объяснение:" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <ScrollViewer Grid.Row="4" Height="150">
+                    <Border Background="#FFCBCBCB" Padding="5">
+                        <TextBlock x:Name="ExplanationTextBlock" TextWrapping="Wrap"/>
+                    </Border>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
